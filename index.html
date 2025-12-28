@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Powered Timetable Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <div class="bg-blue-600 text-white p-4 text-center text-2xl font-bold">
+        AI Powered Timetable Generator
+    </div>
+
+    <!-- Controls -->
+    <div class="max-w-6xl mx-auto mt-6 bg-white p-6 rounded shadow">
+        <div class="flex gap-4">
+            <button onclick="generateTimetable()"
+                class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded">
+                Generate Timetable
+            </button>
+
+            <button onclick="loadTimetable()"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded">
+                View Timetable
+            </button>
+        </div>
+
+        <p id="status" class="mt-4 text-green-700 font-semibold"></p>
+    </div>
+
+    <!-- Timetable -->
+    <div class="max-w-6xl mx-auto mt-6 bg-white p-6 rounded shadow">
+        <h2 class="text-xl font-bold mb-4">Generated Timetable</h2>
+
+        <table class="w-full border border-gray-300 text-sm">
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="border p-2">Day</th>
+                    <th class="border p-2">Slot</th>
+                    <th class="border p-2">Class</th>
+                    <th class="border p-2">Batch</th>
+                    <th class="border p-2">Subject</th>
+                    <th class="border p-2">Faculty</th>
+                    <th class="border p-2">Room</th>
+                    <th class="border p-2">Type</th>
+                </tr>
+            </thead>
+            <tbody id="timetableBody"></tbody>
+        </table>
+    </div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+function generateTimetable() {
+    fetch(API + "/generate-timetable")
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("status").innerText = data;
+        })
+        .catch(() => alert("Backend not running"));
+}
+
+function loadTimetable() {
+    fetch(API + "/timetable")
+        .then(res => res.json())
+        .then(data => {
+            const body = document.getElementById("timetableBody");
+            body.innerHTML = "";
+
+            data.forEach(row => {
+                body.innerHTML += `
+                    <tr>
+                        <td class="border p-1">${row.day}</td>
+                        <td class="border p-1">${row.slot_id}</td>
+                        <td class="border p-1">${row.class_id}</td>
+                        <td class="border p-1">${row.batch_id ?? "-"}</td>
+                        <td class="border p-1">${row.subject}</td>
+                        <td class="border p-1">${row.faculty}</td>
+                        <td class="border p-1">${row.room}</td>
+                        <td class="border p-1">${row.type}</td>
+                    </tr>
+                `;
+            });
+        })
+        .catch(() => alert("Unable to load timetable"));
+}
+</script>
+
+</body>
+</html>
